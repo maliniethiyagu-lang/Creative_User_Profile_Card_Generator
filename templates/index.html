@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile Studio | Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-icon">✦</span><span>Profile<span class="brand-light">Studio</span></span></div>
+    <div class="workspace-label">WORKSPACE</div>
+    <a class="nav active" href="/"><span>▦</span> Overview</a>
+    <a class="nav" href="#create"><span>＋</span> Create profile</a>
+    <a class="nav" href="#profiles"><span>▤</span> My profiles</a>
+    <div class="sidebar-bottom">
+      <div class="help-card"><div class="help-icon">?</div><b>Need a hand?</b><p>Create beautiful profile cards in seconds.</p></div>
+      <div class="user-mini"><div class="avatar-small">PS</div><div><b>Profile Studio</b><small>Personal workspace</small></div><span class="dots">•••</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="mobile-brand">✦ ProfileStudio</div>
+      <div class="breadcrumb">Workspace <span>/</span> <b>Overview</b></div>
+      <div class="top-actions"><span class="online-dot"></span><span class="online-text">All changes saved</span><div class="top-avatar">PS</div></div>
+    </header>
+
+    <section class="welcome">
+      <div><p class="eyebrow">YOUR CREATIVE SPACE</p><h1>Good day! <span>✦</span></h1><p class="subheading">Create, customize, and manage your profile cards.</p></div>
+      <a class="primary-btn" href="#create">＋ Create new profile</a>
+    </section>
+
+    <section class="stats">
+      <div class="stat-card"><div class="stat-top"><span>Total profiles</span><span class="stat-icon purple">▤</span></div><strong id="profileCount">{{ profiles|length }}</strong><small>Profiles created in your workspace</small></div>
+      <div class="stat-card"><div class="stat-top"><span>Quick tip</span><span class="stat-icon yellow">✧</span></div><strong class="tip-title">Make it yours</strong><small>Add a clear photo and a short, friendly bio.</small></div>
+      <div class="stat-card accent-stat"><div class="stat-top"><span>Profile Studio</span><span>✦</span></div><strong>Ideas into identity.</strong><small>Your profile cards, all in one place.</small></div>
+    </section>
+
+    <div class="content-grid">
+      <section class="panel create-panel" id="create">
+        <div class="panel-heading"><div><p class="eyebrow">GET STARTED</p><h2>Create a profile</h2><p class="panel-desc">Fill in the details and see your card update live.</p></div><span class="step-pill">01 / CREATE</span></div>
+        <form id="profileForm">
+          <label for="name">Full name <span>*</span></label>
+          <input id="name" name="name" maxlength="50" placeholder="e.g. Alex Morgan" required>
+          <label for="bio">Short bio <span>*</span></label>
+          <textarea id="bio" name="bio" maxlength="180" rows="3" placeholder="Tell people a little about yourself..." required></textarea>
+          <div class="char-count"><span id="bioCount">0</span>/180 characters</div>
+          <label for="image_url">Profile image URL <small>(optional)</small></label>
+          <input id="image_url" name="image_url" type="url" placeholder="https://example.com/photo.jpg">
+          <div class="form-actions"><button class="primary-btn" type="submit" id="submitBtn">Generate profile card <span>→</span></button><button class="text-btn" type="reset">Clear form</button></div>
+          <p class="form-message" id="formMessage" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="panel preview-panel">
+        <div class="panel-heading"><div><p class="eyebrow">LIVE PREVIEW</p><h2>Your profile card</h2></div><span class="live-pill"><i></i> LIVE</span></div>
+        <div class="preview-stage">
+          <article class="profile-card">
+            <div class="cover"></div>
+            <div class="preview-avatar-wrap"><img id="previewImage" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80" alt="Profile preview"></div>
+            <div class="preview-info"><span class="member-tag">✦ PROFILE MEMBER</span><h3 id="previewName">Your name</h3><p id="previewBio">Your short bio will appear here. Share what makes you unique.</p><div class="preview-footer"><span>✉ Connected profile</span><span class="verified">✓</span></div></div>
+          </article>
+          <p class="preview-hint">This is how your generated card will look.</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel profiles-panel" id="profiles">
+      <div class="panel-heading profiles-heading"><div><p class="eyebrow">YOUR COLLECTION</p><h2>Created profiles <span class="count-badge" id="listCount">{{ profiles|length }}</span></h2><p class="panel-desc">All your generated profile cards in one view.</p></div><div class="search-wrap">⌕ <input id="searchInput" placeholder="Search profiles..."></div></div>
+      <div class="profile-grid" id="profileGrid">
+        {% for p in profiles %}
+        <article class="saved-card" data-search="{{ (p.name ~ ' ' ~ p.bio)|lower }}">
+          <div class="saved-cover"></div><img class="saved-avatar" src="{{ p.image_url }}" alt="">
+          <div class="saved-content"><h3>{{ p.name }}</h3><p>{{ p.bio }}</p><div class="saved-bottom"><small>{{ p.created_at }}</small><button class="delete-btn" data-id="{{ p.id }}" aria-label="Delete profile">Delete</button></div></div>
+        </article>
+        {% endfor %}
+      </div>
+      <div class="empty-state" id="emptyState" {% if profiles %}style="display:none"{% endif %}><div>✧</div><h3>No profiles yet</h3><p>Your new profile cards will appear here after you create one.</p><a href="#create">Create your first profile →</a></div>
+    </section>
+    <footer>Made with care <span>✦</span> Profile Studio <small>Interactive profile dashboard</small></footer>
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
